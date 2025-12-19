@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Tester</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .container { max-width: 800px; margin: auto; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 8px; }
+    button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    #response { margin-top: 20px; padding: 10px; background: #f8f9fa; border: 1px solid #dee2e6; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>API Tester (Postman-like)</h1>
+    <div class="form-group">
+      <label for="method">Method:</label>
+      <select id="method">
+        <option value="GET">GET</option>
+        <option value="POST">POST</option>
+        <option value="PUT">PUT</option>
+        <option value="DELETE">DELETE</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="url">URL:</label>
+      <input type="text" id="url" value="http://localhost:3000/" placeholder="Enter URL">
+    </div>
+    <div class="form-group">
+      <label for="headers">Headers (JSON):</label>
+      <textarea id="headers" rows="3" placeholder='{"Content-Type": "application/json"}'></textarea>
+    </div>
+    <div class="form-group">
+      <label for="body">Body (JSON):</label>
+      <textarea id="body" rows="5" placeholder='{"key": "value"}'></textarea>
+    </div>
+    <button id="sendRequest">Send Request</button>
+    <div id="response"></div>
+  </div>
+
+  <script>
+    document.getElementById('sendRequest').addEventListener('click', async () => {
+      const method = document.getElementById('method').value;
+      const url = document.getElementById('url').value;
+      let headers = {};
+      try {
+        headers = JSON.parse(document.getElementById('headers').value || '{}');
+      } catch (e) {
+        alert('Invalid JSON in headers');
+        return;
+      }
+      let body = null;
+      if (method !== 'GET' && method !== 'HEAD') {
+        try {
+          body = JSON.stringify(JSON.parse(document.getElementById('body').value || '{}'));
+        } catch (e) {
+          alert('Invalid JSON in body');
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch(url, { method, headers, body });
+        const text = await res.text();
+        let responseText = `Status: ${res.status} ${res.statusText}\n\n`;
+        responseText += `Headers:\n`;
+        for (let [key, value] of res.headers.entries()) {
+          responseText += `${key}: ${value}\n`;
+        }
+        responseText += `\nBody:\n${text}`;
+        document.getElementById('response').textContent = responseText;
+      } catch (err) {
+        document.getElementById('response').textContent = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
