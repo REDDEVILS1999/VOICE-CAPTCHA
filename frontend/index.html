@@ -3,81 +3,247 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API Tester</title>
+  <title>Secure Login - Voice CAPTCHA</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    .container { max-width: 800px; margin: auto; }
-    .form-group { margin-bottom: 10px; }
-    label { display: block; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 8px; }
-    button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
-    button:hover { background: #0056b3; }
-    #response { margin-top: 20px; padding: 10px; background: #f8f9fa; border: 1px solid #dee2e6; white-space: pre-wrap; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      max-width: 450px;
+      width: 100%;
+      margin: 20px;
+      background: white;
+      padding: 50px 40px;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease;
+      text-align: center;
+    }
+    .container:hover { transform: translateY(-5px); }
+    .logo {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 16px;
+    }
+    .form-group {
+      margin-bottom: 25px;
+      text-align: left;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      box-sizing: border-box;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      background: white;
+    }
+    button {
+      width: 100%;
+      padding: 15px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    button:active { transform: translateY(0); }
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .message {
+      margin-top: 25px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+    }
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .success {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .error {
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .demo-info {
+      margin-top: 30px;
+      padding: 15px;
+      background: #e8f4fd;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+    }
+    .demo-info h3 {
+      margin: 0 0 8px 0;
+      color: #333;
+      font-size: 16px;
+    }
+    .demo-info p {
+      margin: 0;
+      color: #666;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>API Tester (Postman-like)</h1>
-    <div class="form-group">
-      <label for="method">Method:</label>
-      <select id="method">
-        <option value="GET">GET</option>
-        <option value="POST">POST</option>
-        <option value="PUT">PUT</option>
-        <option value="DELETE">DELETE</option>
-      </select>
+    <div class="logo">🔐</div>
+    <h1>Secure Login</h1>
+    <p class="subtitle">Access your secure dashboard</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">👤 Username</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">🔒 Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" id="signinBtn">🚀 Sign In</button>
+    </form>
+
+    <div class="demo-info">
+      <h3>Demo Credentials</h3>
+      <p><strong>Username:</strong> admin<br><strong>Password:</strong> admin123</p>
     </div>
-    <div class="form-group">
-      <label for="url">URL:</label>
-      <input type="text" id="url" value="http://localhost:3000/" placeholder="Enter URL">
-    </div>
-    <div class="form-group">
-      <label for="headers">Headers (JSON):</label>
-      <textarea id="headers" rows="3" placeholder='{"Content-Type": "application/json"}'></textarea>
-    </div>
-    <div class="form-group">
-      <label for="body">Body (JSON):</label>
-      <textarea id="body" rows="5" placeholder='{"key": "value"}'></textarea>
-    </div>
-    <button id="sendRequest">Send Request</button>
-    <div id="response"></div>
+
+    <div id="message" class="message"></div>
   </div>
 
   <script>
-    document.getElementById('sendRequest').addEventListener('click', async () => {
-      const method = document.getElementById('method').value;
-      const url = document.getElementById('url').value;
-      let headers = {};
-      try {
-        headers = JSON.parse(document.getElementById('headers').value || '{}');
-      } catch (e) {
-        alert('Invalid JSON in headers');
+    const loginForm = document.getElementById('loginForm');
+    const signinBtn = document.getElementById('signinBtn');
+    const messageDiv = document.getElementById('message');
+
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type} show`;
+      setTimeout(() => {
+        messageDiv.className = 'message';
+      }, 4000);
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!username || !password) {
+        showMessage('Please enter both username and password', 'error');
         return;
       }
-      let body = null;
-      if (method !== 'GET' && method !== 'HEAD') {
-        try {
-          body = JSON.stringify(JSON.parse(document.getElementById('body').value || '{}'));
-        } catch (e) {
-          alert('Invalid JSON in body');
-          return;
-        }
-      }
+
+      // Show loading state
+      const originalText = signinBtn.textContent;
+      signinBtn.innerHTML = '<div class="loading"></div>Signing In...';
+      signinBtn.disabled = true;
 
       try {
-        const res = await fetch(url, { method, headers, body });
-        const text = await res.text();
-        let responseText = `Status: ${res.status} ${res.statusText}\n\n`;
-        responseText += `Headers:\n`;
-        for (let [key, value] of res.headers.entries()) {
-          responseText += `${key}: ${value}\n`;
+        const response = await fetch('/signin', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Store token and redirect to dashboard
+          localStorage.setItem('token', data.token);
+          showMessage('Login successful! Redirecting...', 'success');
+
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1000);
+        } else {
+          showMessage(data.message || 'Login failed', 'error');
         }
-        responseText += `\nBody:\n${text}`;
-        document.getElementById('response').textContent = responseText;
-      } catch (err) {
-        document.getElementById('response').textContent = 'Error: ' + err.message;
+      } catch (error) {
+        showMessage('Network error. Please try again.', 'error');
+        console.error('Login error:', error);
+      } finally {
+        // Reset button
+        signinBtn.innerHTML = originalText;
+        signinBtn.disabled = false;
       }
     });
+
+    // Check if already logged in
+    const existingToken = localStorage.getItem('token');
+    if (existingToken) {
+      // Redirect to dashboard if token exists
+      window.location.href = '/dashboard';
+    }
   </script>
 </body>
 </html>
